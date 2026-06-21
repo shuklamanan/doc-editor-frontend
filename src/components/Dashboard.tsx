@@ -20,6 +20,8 @@ import {
   AlertCircle,
   Loader2,
   X,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 
 interface DashboardProps {
@@ -35,6 +37,13 @@ export const Dashboard: React.FC<DashboardProps> = ({ onOpenDocument }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    return localStorage.getItem('sidebar-collapsed') === 'true';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('sidebar-collapsed', isCollapsed.toString());
+  }, [isCollapsed]);
 
   // Modals state
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -188,51 +197,66 @@ export const Dashboard: React.FC<DashboardProps> = ({ onOpenDocument }) => {
 
   return (
     <div className="app-layout">
-      <aside className="sidebar">
-        <div className="sidebar-logo">
-          <FileText size={28} />
-          <span>CollabDocs</span>
+      <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: isCollapsed ? 'center' : 'space-between', width: '100%', gap: '8px' }}>
+          <div className="sidebar-logo" style={{ gap: isCollapsed ? '0' : '10px' }}>
+            <FileText size={28} />
+            {!isCollapsed && <span>CollabDocs</span>}
+          </div>
+          <button 
+            onClick={() => setIsCollapsed(!isCollapsed)} 
+            className="btn btn-secondary btn-sm" 
+            style={{ padding: '6px', border: 'none', background: 'transparent', display: 'flex', alignItems: 'center', color: 'var(--text-muted)', cursor: 'pointer' }}
+            title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+          >
+            {isCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+          </button>
         </div>
 
         <ul className="sidebar-menu">
           <li
             className={`menu-item ${activeTab === 'all' ? 'active' : ''}`}
             onClick={() => setActiveTab('all')}
+            title={isCollapsed ? "All Documents" : ""}
           >
             <FolderOpen size={18} />
-            <span>All Documents</span>
+            {!isCollapsed && <span>All Documents</span>}
           </li>
           <li
             className={`menu-item ${activeTab === 'owned' ? 'active' : ''}`}
             onClick={() => setActiveTab('owned')}
+            title={isCollapsed ? "My Documents" : ""}
           >
             <File size={18} />
-            <span>My Documents</span>
+            {!isCollapsed && <span>My Documents</span>}
           </li>
           <li
             className={`menu-item ${activeTab === 'shared' ? 'active' : ''}`}
             onClick={() => setActiveTab('shared')}
+            title={isCollapsed ? "Shared with Me" : ""}
           >
             <Users size={18} />
-            <span>Shared with Me</span>
+            {!isCollapsed && <span>Shared with Me</span>}
           </li>
         </ul>
 
         <div className="sidebar-footer">
           {auth.user && (
-            <div className="user-badge">
-              <div className="user-avatar">
+            <div className="user-badge" style={{ justifyContent: isCollapsed ? 'center' : 'flex-start' }}>
+              <div className="user-avatar" title={isCollapsed ? auth.user.fullName : ""}>
                 {auth.user.fullName.substring(0, 1).toUpperCase()}
               </div>
-              <div className="user-info">
-                <span className="user-name">{auth.user.fullName}</span>
-                <span className="user-email">{auth.user.email}</span>
-              </div>
+              {!isCollapsed && (
+                <div className="user-info">
+                  <span className="user-name">{auth.user.fullName}</span>
+                  <span className="user-email">{auth.user.email}</span>
+                </div>
+              )}
             </div>
           )}
 
-          <button onClick={handleLogout} className="btn btn-secondary btn-sm" style={{ width: '100%' }}>
-            <LogOut size={14} /> Log Out
+          <button onClick={handleLogout} className="btn btn-secondary btn-sm" style={{ width: '100%', justifyContent: isCollapsed ? 'center' : 'center' }} title={isCollapsed ? "Log Out" : ""}>
+            <LogOut size={14} /> {!isCollapsed && <span>Log Out</span>}
           </button>
         </div>
       </aside>

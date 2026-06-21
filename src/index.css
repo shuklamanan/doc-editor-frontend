@@ -239,6 +239,18 @@ label {
   flex-direction: column;
   gap: 32px;
   flex-shrink: 0;
+  transition: width var(--transition-normal), padding var(--transition-normal);
+}
+
+.sidebar.collapsed {
+  width: 80px;
+  padding: 24px 12px;
+  align-items: center;
+}
+
+.sidebar.collapsed .menu-item {
+  padding: 12px;
+  justify-content: center;
 }
 
 .sidebar-logo {
